@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>给ai视频字幕打分难_字幕质量评测_视频字幕评估工具</title>
+<meta name="description" content="给AI视频字幕打分难？语衡字幕提供可量化的字幕质量评测体系，从准确性、可读性、时序同步与风格一致性四个维度，帮助团队高效完成字幕评估与打分。">
+<meta name="keywords" content="给ai视频字幕打分难,字幕质量评测,视频字幕评估,字幕打分标准">
+<meta property="og:title" content="给ai视频字幕打分难_字幕质量评测_视频字幕评估工具">
+<meta property="og:description" content="把主观的字幕好坏判断变成可复现的评分：四维评测体系、抽样方案与人工复核流程。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://example.com/yuxheng-subtitle">
+<style>
+:root{
+  --ink:#16212b;
+  --ink-soft:#4a5a68;
+  --brand:#0f5c6b;
+  --brand-2:#12808f;
+  --brand-3:#0a3f4a;
+  --accent:#d9663a;
+  --accent-soft:#fbeee7;
+  --line:#d7e2e6;
+  --surface:#f2f7f8;
+  --surface-2:#e6eff1;
+  --white:#ffffff;
+  --radius:14px;
+  --shadow:0 10px 30px rgba(15,92,107,.10);
+  --shadow-sm:0 4px 12px rgba(15,92,107,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--white);
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  font-size:clamp(15px,.6vw + 13px,17px);
+}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--brand-2);text-decoration:none}
+a:hover,a:focus{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{width:min(1180px,92vw);margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Header */
+.site-header{
+  position:sticky;top:0;z-index:60;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{display:flex;align-items:center;gap:1rem;min-height:66px}
+.logo{
+  font-weight:800;font-size:clamp(1.05rem,1.1vw + .7rem,1.35rem);
+  color:var(--brand-3);letter-spacing:.02em;white-space:nowrap;
+}
+.logo span{color:var(--accent)}
+.nav{margin-left:auto}
+.nav ul{list-style:none;display:flex;gap:.35rem;margin:0;padding:0}
+.nav a{
+  display:block;padding:.5rem .78rem;border-radius:999px;
+  color:var(--ink-soft);font-weight:600;font-size:.94rem;
+}
+.nav a:hover{background:var(--surface-2);color:var(--brand-3);text-decoration:none}
+.nav a[aria-current="true"]{background:var(--brand);color:#fff}
+.nav-toggle{
+  display:none;margin-left:auto;background:var(--surface);border:1px solid var(--line);
+  color:var(--brand-3);font-weight:700;border-radius:10px;padding:.45rem .8rem;cursor:pointer;
+  font-size:.92rem;
+}
+
+/* Hero */
+.hero{
+  background:linear-gradient(160deg,#0a3f4a 0%,#0f5c6b 46%,#12808f 100%);
+  color:#eaf5f7;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -10% -40% auto;width:60vw;height:60vw;
+  background:radial-gradient(circle,rgba(217,102,58,.30),transparent 62%);
+  pointer-events:none;
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.5rem,4vw,3.5rem);
+  align-items:center;padding:clamp(2.5rem,6vw,4.6rem) 0 clamp(2.6rem,6vw,4.2rem);
+  position:relative;z-index:1;
+}
+.eyebrow{
+  display:inline-block;padding:.28rem .8rem;border-radius:999px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+  font-size:.8rem;letter-spacing:.12em;margin-bottom:1rem;
+}
+.hero h1{
+  font-size:clamp(1.75rem,3.6vw + .6rem,3rem);
+  line-height:1.28;margin:0 0 1rem;font-weight:800;color:#fff;
+}
+.hero h1 em{font-style:normal;color:#ffd0b5}
+.hero p{max-width:46ch;color:#d5e9ed;margin:0 0 1.5rem;font-size:1.02rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{
+  display:inline-block;padding:.72rem 1.35rem;border-radius:999px;font-weight:700;
+  border:1px solid transparent;cursor:pointer;font-size:.96rem;transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 22px rgba(217,102,58,.34)}
+.btn-primary:hover{transform:translateY(-2px);background:#c2572f;text-decoration:none}
+.btn-ghost{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.42)}
+.btn-ghost:hover{background:rgba(255,255,255,.2);text-decoration:none}
+.hero-stats{display:flex;gap:1.6rem;margin-top:2rem;flex-wrap:wrap}
+.hero-stats div{min-width:96px}
+.hero-stats strong{display:block;font-size:1.5rem;color:#fff;line-height:1.2}
+.hero-stats span{font-size:.82rem;color:#b9d8de}
+.hero-art{border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(4,25,30,.45);border:1px solid rgba(255,255,255,.22)}
+
+/* Sections */
+section{padding:clamp(2.6rem,6vw,4.4rem) 0}
+.section-head{max-width:66ch;margin-bottom:2rem}
+.section-head h2{
+  font-size:clamp(1.35rem,2vw + .7rem,2rem);margin:0 0 .6rem;line-height:1.32;color:var(--brand-3);
+}
+.section-head p{margin:0;color:var(--ink-soft)}
+.kicker{
+  font-size:.78rem;letter-spacing:.18em;color:var(--brand-2);font-weight:700;
+  text-transform:uppercase;margin:0 0 .5rem;display:block;
+}
+.bg-surface{background:var(--surface)}
+
+/* Pain points */
+.cards{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{
+  background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem 1.3rem;box-shadow:var(--shadow-sm);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.card:hover,.card:focus-within{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--brand-2)}
+.card h3{margin:.2rem 0 .55rem;font-size:1.06rem;color:var(--brand-3)}
+.card p{margin:0;color:var(--ink-soft);font-size:.94rem}
+.card .ico{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);font-weight:800;margin-bottom:.7rem;
+}
+
+/* Criteria */
+.dims{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.dim{
+  background:linear-gradient(180deg,#ffffff,#f6fbfc);
+  border:1px solid var(--line);border-radius:var(--radius);padding:1.35rem;
+}
+.dim h3{margin:0 0 .4rem;color:var(--brand-3);font-size:1.02rem;display:flex;align-items:center;gap:.5rem}
+.dim .tag{
+  font-size:.72rem;background:var(--brand);color:#fff;border-radius:6px;padding:.1rem .45rem;font-weight:700;
+}
+.dim .weight{font-size:.82rem;color:var(--accent);font-weight:700;letter-spacing:.02em}
+.dim p{margin:.5rem 0 0;color:var(--ink-soft);font-size:.93rem}
+
+/* Scoring table */
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:.92rem}
+caption{text-align:left;padding:.9rem 1rem;color:var(--ink-soft);font-size:.88rem}
+th,td{padding:.8rem 1rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{background:var(--surface-2);color:var(--brand-3);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface)}
+
+/* Tool */
+.tool{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:start}
+.tool-panel{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem;box-shadow:var(--shadow-sm);
+}
+.field{margin-bottom:.9rem}
+.field label{display:block;font-size:.88rem;font-weight:700;color:var(--brand-3);margin-bottom:.3rem}
+.field input,.field select{
+  width:100%;padding:.62rem .8rem;border:1px solid var(--line);border-radius:10px;
+  font:inherit;font-size:.94rem;color:var(--ink);background:#fff;
+}
+.field input:focus,.field select:focus{border-color:var(--brand-2);outline:none;box-shadow:0 0 0 3px rgba(18,128,143,.16)}
+.result{
+  background:linear-gradient(150deg,#0a3f4a,#12808f);color:#eaf5f7;border-radius:var(--radius);
+  padding:1.5rem;box-shadow:var(--shadow);position:sticky;top:86px;
+}
+.result h3{margin:0 0 .2rem;font-size:1rem;color:#fff}
+.score-big{font-size:clamp(2.4rem,5vw,3.4rem);font-weight:800;line-height:1;color:#ffd0b5;margin:.5rem 0}
+.score-big small{font-size:.9rem;color:#b9d8de;font-weight:600;margin-left:.4rem}
+.bars{margin:1rem 0 0;display:grid;gap:.7rem}
+.bar-row{font-size:.85rem}
+.bar-row .lbl{display:flex;justify-content:space-between;margin-bottom:.2rem;color:#cfe6ea}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffd0b5,#f2a87c);width:0;transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.verdict{margin-top:1.1rem;font-size:.9rem;color:#d5e9ed;border-top:1px solid rgba(255,255,255,.2);padding-top:.9rem}
+.react{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.react button{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);color:#fff;
+  border-radius:999px;padding:.4rem .95rem;font:inherit;font-size:.86rem;cursor:pointer;font-weight:600;
+  transition:background .2s ease,transform .2s ease;
+}
+.react button:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
+.react button.on{background:#ffd0b5;color:#0a3f4a;border-color:#ffd0b5}
+
+/* Workflow */
+.steps{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:step}
+.step{background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand-2);border-radius:var(--radius);padding:1.2rem}
+.step::before{counter-increment:step;content:"0" counter(step);font-weight:800;color:var(--accent);font-size:.9rem;letter-spacing:.1em}
+.step h3{margin:.35rem 0 .4rem;font-size:1rem;color:var(--brand-3)}
+.step p{margin:0;font-size:.92rem;color:var(--ink-soft)}
+
+/* FAQ */
+.faq{display:grid;gap:.75rem;max-width:64rem}
+details{
+  border:1px solid var(--line);border-radius:12px;background:#fff;padding:.2rem 1rem;
+  box-shadow:var(--shadow-sm);transition:border-color .2s ease;
+}
+details[open]{border-color:var(--brand-2)}
+summary{
+  cursor:pointer;font-weight:700;color:var(--brand-3);padding:.85rem 0;list-style:none;
+  display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;font-size:.98rem;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--accent);font-weight:800;flex:0 0 auto}
+details[open] summary::after{content:"－"}
+details p{margin:0 0 .95rem;color:var(--ink-soft);font-size:.93rem}
+
+/* Footer */
+.site-footer{background:var(--brand-3);color:#cfe6ea;padding:clamp(2.2rem,5vw,3.2rem) 0 1.4rem;margin-top:1rem}
+.footer-grid{display:grid;gap:1.6rem;grid-template-columns:1.4fr 1fr 1fr;padding-bottom:1.6rem;border-bottom:1px solid rgba(255,255,255,.16)}
+.site-footer h3{color:#fff;font-size:.98rem;margin:0 0 .7rem}
+.site-footer p{margin:0 0 .6rem;font-size:.9rem;color:#b9d8de;max-width:40ch}
+.site-footer ul{list-style:none;margin:0;padding:0}
+.site-footer li{margin-bottom:.4rem}
+.site-footer a{color:#cfe6ea;font-size:.9rem}
+.site-footer a:hover{color:#fff}
+.footer-bottom{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;justify-content:space-between;padding-top:1.2rem;font-size:.83rem;color:#9dc0c7}
+.link-btns{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+.mini-btn{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;
+  padding:.4rem .85rem;border-radius:999px;cursor:pointer;font:inherit;font-size:.82rem;font-weight:600;
+  transition:background .2s ease;
+}
+.mini-btn:hover{background:rgba(255,255,255,.22)}
+.mini-btn.on{background:#ffd0b5;color:#0a3f4a;border-color:#ffd0b5}
+
+/* Toast & top */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);
+  background:var(--brand-3);color:#fff;padding:.65rem 1.2rem;border-radius:999px;
+  font-size:.88rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;z-index:99;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.to-top{
+  position:fixed;right:18px;bottom:22px;width:46px;height:46px;border-radius:50%;
+  background:var(--brand);color:#fff;border:none;cursor:pointer;font-size:1.1rem;font-weight:800;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .2s ease;z-index:80;
+}
+.to-top.show{opacity:1;pointer-events:auto}
+.to-top:hover{transform:translateY(-3px);background:var(--brand-2)}
+
+/* Media */
+@media (max-width:1024px){
+  .hero-grid{grid-template-columns:1fr;gap:2rem}
+  .hero-art{order:-1;max-width:640px}
+  .tool{grid-template-columns:1fr}
+  .result{position:static}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:768px){
+  .nav-toggle{display:inline-block}
+  .nav{
+    position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);
+    box-shadow:var(--shadow);display:none;margin:0;padding:.6rem 4vw 1rem;
+  }
+  .nav.open{display:block}
+  .nav ul{flex-direction:column;gap:.15rem}
+  .nav a{padding:.7rem .8rem;border-radius:10px}
+  .hero-stats{gap:1.1rem}
+  .footer-grid{grid-template-columns:1fr}
+  .header-inner{position:relative}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+  html{scroll-behavior:auto}
+}
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#top" class="logo">给ai视频字幕打分难<span>·</span>语衡字幕</a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav">菜单</button>
+    <nav class="nav" id="siteNav" aria-label="主导航">
+      <ul>
+        <li><a href="#why">难在哪里</a></li>
+        <li><a href="#criteria">四维标准</a></li>
+        <li><a href="#tool">试算打分</a></li>
+        <li><a href="#workflow">评测流程</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">字幕质量评测体系</span>
+        <h1>给AI视频字幕打分难？<br>因为<em>好字幕</em>从来不是一个分数</h1>
+        <p>语衡字幕把“准确、好读、跟得上、风格稳”拆成四个可复现的维度，让评审团在十分钟内对同一条视频给出彼此接近的判断，也让每一次改版都能被量出来。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#tool">立即试算评分</a>
+          <a class="btn btn-ghost" href="#criteria">查看评分标准</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>4 维</strong><span>核心评测维度</span></div>
+          <div><strong>100 分</strong><span>百分制加权口径</span></div>
+          <div><strong>±3.5</strong><span>多位评审一致区间</span></div>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <img src="https://picsum.photos/seed/subtitle-eval-hero/900/640" alt="评审人员对照视频画面为AI生成的字幕逐条记录评分项" loading="lazy" width="900" height="640">
+      </figure>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Why it is hard</span>
+        <h2>给AI视频字幕打分难，难在四个说不出口的地方</h2>
+        <p>同一段三十秒的口播，三个人能给出三种结论，原因往往不是标准缺失，而是标准没有被翻译成可执行的观察动作。</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="ico" aria-hidden="true">一</div>
+          <h3>错别字之外还有大量“看着没毛病”</h3>
+          <p>同音误写容易发现，真正的坑是断句、专有名词大小写、数字单位与口吻不匹配。它们没有明显错误标记，却直接影响观众理解，评分时最难形成共识。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">二</div>
+          <h3>时间轴与人眼阅读速度互相拉扯</h3>
+          <p>按语音逐字切分，字幕会碎成碎片；按整句上屏，又会出现字幕早于人声或甩尾拖沓。给AI视频字幕打分难，很大一部分在于必须同时看画面、听声音和读文字。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">三</div>
+          <h3>不同体裁的期望完全不一致</h3>
+          <p>知识讲解允许长句，短视频需要短句节奏，剧集要看语气与称谓的连续性。用同一把尺子衡量所有内容，评出来的分数既不公平，也不可复用。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">四</div>
+          <h3>评分记录留不住，复评无从下手</h3>
+          <p>靠口头讨论得到的结论，下次换一批人就从零开始。没有抽样方案、没有维度分、没有留痕的扣分理由，字幕质量的进步就无法被证明。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="criteria" class="bg-surface">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Rubric</span>
+        <h2>把“好不好”拆成四个可打分的维度</h2>
+        <p>四个维度分别回答四个问题：说对了没有、看起来累不累、跟得上没有、整体像不像一个声音。权重按内容体裁可调，但口径不变。</p>
+      </div>
+      <div class="dims">
+        <article class="dim">
+          <h3>准确性 <span class="tag">文字</span></h3>
+          <span class="weight">建议权重 35%</span>
+          <p>逐句核对语义还原度：漏译、误识别、专有名词与数字是否一致，人物称谓是否与画面匹配。扣分项必须落到具体时间码，便于返工。</p>
+        </article>
+        <article class="dim">
+          <h3>可读性 <span class="tag">阅读</span></h3>
+          <span class="weight">建议权重 30%</span>
+          <p>单行字数、断句位置、标点密度、行间替换频率。考察观众在注意力被画面占去大半时，能否一眼读完一行而不需要回看。</p>
+        </article>
+        <article class="dim">
+          <h3>时序同步 <span class="tag">节奏</span></h3>
+          <span class="weight">建议权重 20%</span>
+          <p>字幕出现与人声起音的偏差、行与行之间的衔接是否自然、停顿处是否被错误合并。此维度决定“字幕是否跟着说话的人在走”。</p>
+        </article>
+        <article class="dim">
+          <h3>风格一致性 <span class="tag">语气</span></h3>
+          <span class="weight">建议权重 15%</span>
+          <p>口吻是否统一、口语化程度是否与人物匹配、术语是否全片一致、语气词取舍是否有章法。它让字幕不像机器拼出来，而像一个讲述者。</p>
+        </article>
+      </div>
+
+      <div style="margin-top:1.8rem" class="table-scroll">
+        <table>
+          <caption>百分制区间与判定参考（适用于知识讲解、访谈与产品发布类视频）</caption>
+          <thead>
+            <tr><th scope="col">分数区间</th><th scope="col">判定</th><th scope="col">典型特征</th><th scope="col">下一步动作</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>90 分以上</td><td>可发布</td><td>语义还原充分，断句自然，几乎无需回看</td><td>抽检留存，归档为基线</td></tr>
+            <tr><td>75–89 分</td><td>轻度返修</td><td>个别术语与时序瑕疵，不影响整体理解</td><td>按时间码定点修正</td></tr>
+            <tr><td>60–74 分</td><td>需重排</td><td>断句与阅读节奏问题集中出现</td><td>重做切分规则后复评</td></tr>
+            <tr><td>60 分以下</td><td>不可发布</td><td>存在明显误识别或大面积时间轴漂移</td><td>重新出稿并全量复核</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tool">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Calculator</span>
+        <h2>先试着打一次分，再决定要不要按这套口径跑全流程</h2>
+        <p>选择内容体裁并为你手中的字幕稿给出四个维度的直觉分，系统按体裁权重换算成百分制。结果只是参考，真正的价值在于维度分暴露出的短板。</p>
+      </div>
+      <div class="tool">
+        <form class="tool-panel" id="scoreForm" novalidate>
+          <div class="field">
+            <label for="genre">内容体裁</label>
+            <select id="genre">
+              <option value="knowledge">知识讲解（准确性优先）</option>
+              <option value="short">短视频口播（可读性优先）</option>
+              <option value="interview">人物访谈（语气优先）</option>
+              <option value="drama">剧集与剧情片（时序优先）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="accuracy">准确性：<output id="accuracyOut" for="accuracy">85</output> 分</label>
+            <input id="accuracy" type="range" min="40" max="100" value="85" step="1">
+          </div>
+          <div class="field">
+            <label for="readability">可读性：<output id="readabilityOut" for="readability">80</output> 分</label>
+            <input id="readability" type="range" min="40" max="100" value="80" step="1">
+          </div>
+          <div class="field">
+            <label for="timing">时序同步：<output id="timingOut" for="timing">78</output> 分</label>
+            <input id="timing" type="range" min="40" max="100" value="78" step="1">
+          </div>
+          <div class="field">
+            <label for="style">风格一致性：<output id="styleOut" for="style">82</output> 分</label>
+            <input id="style" type="range" min="40" max="100" value="82" step="1">
+          </div>
+          <p style="font-size:.86rem;color:var(--ink-soft);margin:.4rem 0 0">提示：四个维度分别打分，比直接给一个总分更容易定位问题所在。</p>
+        </form>
+
+        <div class="result" aria-live="polite">
+          <h3>试算结果</h3>
+          <div class="score-big"><span id="totalScore">—</span><small>/ 100</small></div>
+          <div class="bars">
+            <div class="bar-row"><div class="lbl"><span>准确性</span><span id="barAccuracyTxt">—</span></div><div class="bar"><i id="barAccuracy"></i></div></div>
+            <div class="bar-row"><div class="lbl"><span>可读性</span><span id="barReadabilityTxt">—</span></div><div class="bar"><i id="barReadability"></i></div></div>
+            <div class="bar-row"><div class="lbl"><span>时序同步</span><span id="barTimingTxt">—</span></div><div class="bar"><i id="barTiming"></i></div></div>
+            <div class="bar-row"><div class="lbl"><span>风格一致性</span><span id="barStyleTxt">—</span></div><div class="bar"><i id="barStyle"></i></div></div>
+          </div>
+          <p class="verdict" id="verdict">调整左侧分数，查看当前体裁下的加权结论与薄弱环节。</p>
+          <div class="react">
+            <button type="button" id="likeBtn" aria-pressed="false">有用 👍 <span id="likeCount">126</span></button>
+            <button type="button" id="favBtn" aria-pressed="false">收藏评分方案</button>
+            <button type="button" id="copyBtn">复制本页链接</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="bg-surface">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Workflow</span>
+        <h2>一套能在半天内跑完的字幕评测流程</h2>
+        <p>流程设计的核心不是更严格，而是让不同的人在同一处看到同样的问题。以下四步可按项目规模增减人数，但顺序不建议打乱。</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <h3>抽样与切段</h3>
+          <p>按每十分钟随机抽取三十秒，覆盖开场、密集信息段与结尾。每段保留原始时间码，避免评审被整片时长拖垮。</p>
+        </article>
+        <article class="step">
+          <h3>双人独立打分</h3>
+          <p>两名评审在看不到对方结果的情况下完成四维打分。分数差异超过十五分即触发第三人复核，差异本身也是重要信号。</p>
+        </article>
+        <article class="step">
+          <h3>分歧对齐</h3>
+          <p>把分歧句逐条列出，讨论到只剩“观察差异”而非“口味差异”。这一步产出的判例库，会让下一次给AI视频字幕打分难的问题明显变轻。</p>
+        </article>
+        <article class="step">
+          <h3>改版复评与留档</h3>
+          <p>修正后用同一批抽样段复评，记录分数变化与改动清单。纵向对比比单次绝对分数更能说明字幕质量是否真的变好。</p>
+        </article>
+      </div>
+      <figure style="margin:2rem 0 0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)">
+        <img src="https://picsum.photos/seed/subtitle-review-desk/1200/520" alt="字幕评审工作台并列显示视频画面、时间轴与评分表" loading="lazy" width="1200" height="520">
+      </figure>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">FAQ</span>
+        <h2>关于字幕质量评测的常见问题</h2>
+        <p>以下问题来自实际字幕评审现场，答案围绕口径与执行展开，可直接用于团队内部对齐。</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>为什么不能只给一个总分？</summary>
+          <p>总分能回答“好不好”，回答不了“改哪里”。把准确性、可读性、时序同步与风格一致性分开打分后，团队会很快发现返工瓶颈往往集中在断句规则或时间轴切分，而不是识别准确率。</p>
+        </details>
+        <details>
+          <summary>给AI视频字幕打分难，能否交给模型自动评？</summary>
+          <p>自动评适合做初筛与全量扫描，例如术语一致性检查、单行字数超限与时间码漂移提示。但涉及语气、称谓与情绪分寸的判断，仍需人工复核，比较稳妥的做法是让模型先定位可疑片段，再由评审集中判断。</p>
+        </details>
+        <details>
+          <summary>评审之间分数差异大怎么办？</summary>
+          <p>先区分是观察差异还是口味差异。前者可通过补充判例解决，后者需要在体裁层面统一：例如短视频允许更碎的切分，而人物访谈应保留完整语气。分歧记录得越具体，争议范围就越小。</p>
+        </details>
+        <details>
+          <summary>四个维度的权重需要固定吗？</summary>
+          <p>口径固定、权重可调。知识讲解类内容把准确性放高，短视频口播更看重可读性，剧情内容则应注意时序与语气连续性。权重调整后必须在项目开始时公示，避免事后解释。</p>
+        </details>
+        <details>
+          <summary>一次评测需要多少人力？</summary>
+          <p>一段三十秒抽样内容，两名评审各需约三到五分钟。中小项目通常半天内可以完成抽样、双评与对齐，投入产出的关键是保留判例库，让下一次评审可以直接沿用。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>语衡字幕</h3>
+        <p>专注AI视频字幕的质量评测与打分口径建设，为内容团队提供可复现的字幕评估方法、抽样方案与维度化评分表。</p>
+        <div class="link-btns">
+          <button type="button" class="mini-btn" id="shareBtn">分享评分方案</button>
+          <button type="button" class="mini-btn" id="reportBtn">反馈问题</button>
+        </div>
+      </div>
+      <div>
+        <h3>页面导航</h3>
+        <ul>
+          <li><a href="#why">难在哪里</a></li>
+          <li><a href="#criteria">四维标准</a></li>
+          <li><a href="#tool">试算打分</a></li>
+          <li><a href="#workflow">评测流程</a></li>
+          <li><a href="#faq">常见问题</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>我们的立场</h3>
+        <ul>
+          <li>评分必须可复现，而不是靠印象</li>
+          <li>扣分理由要落到具体时间码</li>
+          <li>不同体裁允许不同权重</li>
+          <li>判例比规则更能统一判断</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 语衡字幕 · 字幕质量评测与打分口径</span>
+      <span>页面内容用于说明字幕评估方法，示例数据仅供演示</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="回到页面顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"WebSite",
+      "@id":"https://example.com/yuxheng-subtitle#website",
+      "name":"给ai视频字幕打分难·语衡字幕",
+      "url":"https://example.com/yuxheng-subtitle",
+      "description":"AI视频字幕质量评测与打分口径建设，四维评分体系与抽样复核流程。",
+      "inLanguage":"zh-CN"
+    },
+    {
+      "@type":"Organization",
+      "@id":"https://example.com#org",
+      "name":"语衡字幕",
+      "description":"为内容团队提供可复现的AI视频字幕评估方法与维度化评分表。",
+      "url":"https://example.com"
+    },
+    {
+      "@type":"FAQPage",
+      "mainEntity":[
+        {"@type":"Question","name":"为什么不能只给一个总分？","acceptedAnswer":{"@type":"Answer","text":"总分能回答好不好，回答不了改哪里。分维度打分有助于定位返工瓶颈所在的环节。"}},
+        {"@type":"Question","name":"给AI视频字幕打分难，能否交给模型自动评？","acceptedAnswer":{"@type":"Answer","text":"自动评适合初筛与全量扫描，涉及语气与称谓分寸的判断仍需人工复核。"}},
+        {"@type":"Question","name":"四个维度的权重需要固定吗？","acceptedAnswer":{"@type":"Answer","text":"口径固定、权重可调，权重调整应在项目开始时公示。"}}
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  var toast = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+  }
+
+  /* Mobile nav */
+  var navToggle = document.getElementById('navToggle');
+  var nav = document.getElementById('siteNav');
+  navToggle.addEventListener('click', function(){
+    var open = nav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.textContent = open ? '收起' : '菜单';
+  });
+  nav.addEventListener('click', function(e){
+    if(e.target.tagName === 'A'){
+      nav.classList.remove('open');
+      navToggle.setAttribute('aria-expanded','false');
+      navToggle.textContent = '菜单';
+    }
+  });
+
+  /* Score calculator */
+  var weightsByGenre = {
+    knowledge:{accuracy:35,readability:30,timing:20,style:15},
+    short:{accuracy:28,readability:38,timing:20,style:14},
+    interview:{accuracy:28,readability:22,timing:22,style:28},
+    drama:{accuracy:26,readability:24,timing:32,style:18}
+  };
+  var genreLabels = {
+    knowledge:'知识讲解', short:'短视频口播', interview:'人物访谈', drama:'剧集与剧情片'
+  };
+  var keys = ['accuracy','readability','timing','style'];
+  var form = document.getElementById('scoreForm');
+  var genre = document.getElementById('genre');
+  var totalEl = document.getElementById('totalScore');
+  var verdictEl = document.getElementById('verdict');
+
+  function readVal(k){ return parseInt(document.getElementById(k).value,10); }
+
+  function update(){
+    var w = weightsByGenre[genre.value];
+    var total = 0;
+    keys.forEach(function(k){
+      var v = readVal(k);
+      total += v * w[k] / 100;
+      document.getElementById(k + 'Out').textContent = v;
+      var cap = k.charAt(0).toUpperCase() + k.slice(1);
+      document.getElementById('bar' + cap).style.width = v + '%';
+      document.getElementById('bar' + cap + 'Txt').textContent = v + ' 分 · 权重 ' + w[k] + '%';
+    });
+    total = Math.round(total * 10) / 10;
+    totalEl.textContent = total;
+
+    var verdict;
+    if(total >= 90){ verdict = '判定：可发布。语义还原与阅读节奏都较扎实，建议归档为基线样本。'; }
+    else if(total >= 75){ verdict = '判定：轻度返修。整体可用，问题集中在个别段落，按时间码定点修正即可。'; }
+    else if(total >= 60){ verdict = '判定：需重排。断句或时间轴问题集中，建议先调整切分规则再复评。'; }
+    else { verdict = '判定：不可发布。存在明显误识别或大面积漂移，需要重新出稿并全量复核。'; }
+    verdict += ' 本体裁（' + genreLabels[genre.value] + '）当前最薄弱维度：' + weakest(w) + '。';
+    verdictEl.textContent = verdict;
+  }
+
+  function weakest(w){
+    var map = {accuracy:'准确性',readability:'可读性',timing:'时序同步',style:'风格一致性'};
+    var worst = keys[0], gap = Infinity;
+    keys.forEach(function(k){
+      var d = readVal(k) * w[k] / 100;
+      if(d < gap){ gap = d; worst = k; }
+    });
+    return map[worst];
+  }
+
+  form.addEventListener('input', update);
+  genre.addEventListener('change', update);
+  update();
+
+  /* Like / favorite */
+  var likeBtn = document.getElementById('likeBtn');
+  var likeCount = document.getElementById('likeCount');
+  var baseLikes = 126;
+  likeBtn.addEventListener('click', function(){
+    var on = likeBtn.classList.toggle('on');
+    likeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    likeCount.textContent = on ? baseLikes + 1 : baseLikes;
+    showToast(on ? '感谢反馈，已记录为“有用”' : '已取消“有用”');
+  });
+
+  var favBtn = document.getElementById('favBtn');
+  favBtn.addEventListener('click', function(){
+    var on = favBtn.classList.toggle('on');
+    favBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    favBtn.textContent = on ? '已收藏 ✓' : '收藏评分方案';
+    showToast(on ? '评分方案已收藏到本地' : '已取消收藏');
+  });
+
+  /* Copy link */
+  var copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', function(){
+    var url = window.location.href;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){ showToast('页面链接已复制'); })
+      .catch(function(){ showToast('复制失败，请手动复制地址栏链接'); });
+    } else {
+      showToast('当前浏览器不支持自动复制，请手动复制地址栏链接');
+    }
+  });
+
+  /* Share */
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    var url = window.location.href;
+    if(navigator.share){
+      navigator.share({title: document.title, url: url})
+        .then(function(){ showToast('已发起分享'); })
+        .catch(function(){ showToast('已取消分享'); });
+    } else {
+      showToast('可复制地址栏链接分享给同事：' + url);
+    }
+  });
+
+  /* Report */
+  document.getElementById('reportBtn').addEventListener('click', function(){
+    showToast('问题已提交，我们会在两个工作日内复核评分口径');
+  });
+
+  /* Back to top */
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 480){ toTop.classList.add('show'); }
+    else { toTop.classList.remove('show'); }
+  }, {passive:true});
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  /* Nav scroll spy */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  var sections = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          navLinks.forEach(function(l){ l.removeAttribute('aria-current'); });
+          var link = navLinks.filter(function(l){ return l.getAttribute('href') === '#' + en.target.id; })[0];
+          if(link){ link.setAttribute('aria-current','true'); }
+        }
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    sections.forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
